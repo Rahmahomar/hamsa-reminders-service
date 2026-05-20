@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum ReminderStatus {
+  PENDING
+  FIRED
+  CANCELLED
+}
+
+model Reminder {
+  id        String         @id @default(uuid())
+  userId    String
+  projectId String
+  title     String         @db.VarChar(120)
+  body      String?        @db.Text
+  fireAt    DateTime
+  status    ReminderStatus @default(PENDING)
+
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([userId])
+  @@index([projectId])
+  @@index([status])
+  @@index([fireAt])
+
+  @@map("reminders")
+}

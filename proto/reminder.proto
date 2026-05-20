@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package reminders;
+
+service ReminderService {
+  rpc GetReminder(GetReminderRequest) returns (Reminder);
+  rpc ListUserReminders(ListUserRemindersRequest) returns (stream Reminder);
+}
+
+message GetReminderRequest {
+  string id = 1;
+}
+
+message ListUserRemindersRequest {
+  string userId = 1;
+  string status = 2;
+}
+
+message Reminder {
+  string id = 1;
+  string userId = 2;
+  string projectId = 3;
+  string title = 4;
+  string body = 5;
+  string fireAt = 6;
+  string status = 7;
+  string createdAt = 8;
+  string updatedAt = 9;
+}
