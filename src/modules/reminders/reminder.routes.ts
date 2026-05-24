@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
+
 import * as reminderController from "./reminder.controller.js";
 
 const router = Router();
@@ -52,6 +53,30 @@ router.post(
  *       - Reminders
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - PENDING
+ *             - FIRED
+ *             - CANCELLED
+ *
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *
+ *       - in: query
+ *         name: sort
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - newest
+ *             - soonest
+ *             - latest
+ *
  *     responses:
  *       200:
  *         description: Reminders fetched
@@ -86,6 +111,7 @@ router.get(
   authMiddleware,
   reminderController.getReminder
 );
+
 /**
  * @swagger
  * /api-hamsa-reminders/{id}:
@@ -101,6 +127,7 @@ router.get(
  *         required: true
  *         schema:
  *           type: string
+ *
  *     requestBody:
  *       required: true
  *       content:
@@ -110,13 +137,13 @@ router.get(
  *             properties:
  *               title:
  *                 type: string
- *                 example: Updated reminder title
+ *
  *               body:
  *                 type: string
- *                 example: Updated reminder body
+ *
  *               fireAt:
  *                 type: string
- *                 example: 2026-06-01T12:00:00.000Z
+ *
  *     responses:
  *       200:
  *         description: Reminder updated
@@ -142,6 +169,7 @@ router.patch(
  *         required: true
  *         schema:
  *           type: string
+ *
  *     responses:
  *       200:
  *         description: Reminder cancelled

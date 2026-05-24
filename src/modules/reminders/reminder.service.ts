@@ -11,6 +11,17 @@ import type {
   UpdateReminderInput,
 } from "./types/index.js";
 
+export type ReminderSort =
+  | "newest"
+  | "soonest"
+  | "latest";
+
+export type GetRemindersFilters = {
+  status?: ReminderStatus;
+  search?: string;
+  sort?: ReminderSort;
+};
+
 export const createReminder = async (
   data: CreateReminderInput
 ) => {
@@ -35,27 +46,62 @@ export const createReminder = async (
     data: createData,
   });
 
-  await scheduleReminderJob(
-    reminder.id,
-    reminder.fireAt
-  );
+  await scheduleReminderJob(reminder.id, reminder.fireAt);
 
   return reminder;
 };
 
 export const getUserReminders = async (
   userId: string,
-  status?: ReminderStatus
+  filters: GetRemindersFilters = {}
 ) => {
-  return prisma.reminder.findMany({
-    where: {
-      userId,
-      ...(status ? { status } : {}),
-    },
+  const where: any = {
+    userId,
+  };
 
-    orderBy: {
-      createdAt: "desc",
-    },
+  if (filters.status !== undefined) {
+    where.status = filters.status;
+  }
+
+  if (
+    filters.search !== undefined &&
+    filters.search.trim() !== ""
+  ) {
+    where.OR = [
+      {
+        title: {
+          contains: filters.search.trim(),
+          mode: "insensitive",
+        },
+      },
+      {
+        body: {
+          contains: filters.search.trim(),
+          mode: "insensitive",
+        },
+      },
+    ];
+  }
+
+  let orderBy: any = {
+    createdAt: "desc",
+  };
+
+  if (filters.sort === "soonest") {
+    orderBy = {
+      fireAt: "asc",
+    };
+  }
+
+  if (filters.sort === "latest") {
+    orderBy = {
+      fireAt: "desc",
+    };
+  }
+
+  return prisma.reminder.findMany({
+    where,
+    orderBy,
   });
 };
 
@@ -111,13 +157,11 @@ export const updateReminder = async (
       where: {
         id,
       },
-
       data: updateData,
     });
 
   if (data.fireAt !== undefined) {
     await cancelReminderJob(id);
-
     await scheduleReminderJob(
       updatedReminder.id,
       updatedReminder.fireAt
@@ -149,7 +193,6 @@ export const cancelReminder = async (
     where: {
       id,
     },
-
     data: {
       status: "CANCELLED",
     },
