@@ -71,13 +71,13 @@ export const getUserReminders = async (
       {
         title: {
           contains: filters.search.trim(),
-          mode: "insensitive",
+          
         },
       },
       {
         body: {
           contains: filters.search.trim(),
-          mode: "insensitive",
+         
         },
       },
     ];
