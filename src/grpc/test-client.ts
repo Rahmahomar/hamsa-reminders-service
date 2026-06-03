@@ -1,54 +1,48 @@
-import path from "path";
-import { fileURLToPath } from "url";
-import grpc from "@grpc/grpc-js";
-import protoLoader from "@grpc/proto-loader";
+import { createReminderServiceClient } from "./proto.js";
+import type { GrpcReminder } from "./types.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const client = createReminderServiceClient("localhost:50051");
 
-const PROTO_PATH = path.resolve(
-  __dirname,
-  "../../proto/reminder.proto"
-);
+const userId = "admin-user-id";
+const projectId = "00000000-0000-4000-8000-000000000001";
 
-const packageDefinition = protoLoader.loadSync(PROTO_PATH, {
-  keepCase: false,
-  longs: String,
-  enums: String,
-  defaults: true,
-  oneofs: true,
-});
-
-const protoDescriptor = grpc.loadPackageDefinition(
-  packageDefinition
-) as any;
-
-const client = new protoDescriptor.reminders.ReminderService(
-  "localhost:50051",
-  grpc.credentials.createInsecure()
-);
-
-client.GetReminder(
+client.CreateReminder(
   {
-    id: "90f2a48e-bdb0-4f58-a1aa-0804316b0d89",
+    userId,
+    projectId,
+    title: "gRPC test reminder",
+    body: "Created via test client",
+    fireAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
   },
-  (error: any, reminder: any) => {
-    if (error) {
-      console.error(error.message);
+  (error, reminder: GrpcReminder | null) => {
+    if (error || !reminder) {
+      console.error("CreateReminder:", error?.message ?? "No reminder");
       return;
     }
 
-    console.log("GetReminder result:", reminder);
+    console.log("CreateReminder:", reminder);
+
+    client.GetReminder(
+      { id: reminder.id, userId },
+      (getError, fetched: GrpcReminder | null) => {
+        if (getError || !fetched) {
+          console.error("GetReminder:", getError?.message ?? "Not found");
+          return;
+        }
+
+        console.log("GetReminder:", fetched);
+      }
+    );
   }
 );
 
 const stream = client.ListUserReminders({
-  userId: "user-1",
+  userId,
   status: "PENDING",
 });
 
-stream.on("data", (reminder: any) => {
-  console.log("Stream reminder:", reminder);
+stream.on("data", (reminder: GrpcReminder) => {
+  console.log("Stream reminder:", reminder.id, reminder.title);
 });
 
 stream.on("end", () => {

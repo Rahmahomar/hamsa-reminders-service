@@ -1,6 +1,7 @@
 export type JwtPayload = {
   sub: {
     id: string;
+    email?: string;
   };
 };
 
