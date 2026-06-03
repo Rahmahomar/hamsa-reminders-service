@@ -13,7 +13,8 @@
     "worker:reminder": "tsx watch src/workers/reminder.worker.ts",
     "worker:fired": "tsx watch src/workers/reminder-fired.worker.ts",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand --coverage",
-    "grpc:dev": "tsx watch src/grpc/reminder.grpc.ts"
+    "grpc:dev": "tsx watch src/grpc/reminder.grpc.ts",
+    "grpc:test": "tsx src/grpc/test-client.ts"
   },
   "keywords": [],
   "author": "",
